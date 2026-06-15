@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Satisfação – Meu Dark Romance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #0d0a0f;
+    --deep:      #13101a;
+    --surface:   #1c1726;
+    --card:      #221e2e;
+    --border:    #3a3149;
+    --muted:     #6b5f82;
+    --text:      #d8cfe8;
+    --light:     #ede8f5;
+    --rose:      #b8436a;
+    --rose-glow: rgba(184,67,106,0.18);
+    --gold:      #c9a96e;
+    --gold-dim:  rgba(201,169,110,0.12);
+    --r: 10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 60px;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(184,67,106,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 80% 80%, rgba(100,60,140,0.08) 0%, transparent 60%);
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    max-width: 660px;
+    padding: 48px 0 32px;
+    text-align: center;
+  }
+
+  .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 18px;
+    opacity: 0.85;
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--light);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .divider {
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    margin: 24px auto;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    width: 100%;
+    max-width: 660px;
+    margin-bottom: 28px;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    max-width: 660px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 36px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--rose), var(--gold), transparent);
+    opacity: 0.6;
+  }
+
+  .section-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+    opacity: 0.75;
+  }
+
+  .question-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--light);
+    line-height: 1.4;
+    margin-bottom: 28px;
+  }
+
+  /* ── Inputs ── */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .option-label:hover {
+    border-color: var(--rose);
+    background: var(--rose-glow);
+  }
+
+  .option-label input[type="radio"],
+  .option-label input[type="checkbox"] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+
+  .option-label input[type="checkbox"] {
+    border-radius: 4px;
+  }
+
+  .option-label input[type="radio"]:checked,
+  .option-label input[type="checkbox"]:checked {
+    border-color: var(--rose);
+    background: var(--rose);
+  }
+
+  .option-label input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px; height: 6px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .option-label input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10px;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .option-label:has(input:checked) {
+    border-color: var(--rose);
+    background: var(--rose-glow);
+  }
+
+  textarea, input[type="text"], input[type="email"], select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--light);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 32px;
+    resize: vertical;
+  }
+
+  textarea:focus, input:focus, select:focus {
+    border-color: var(--rose);
+  }
+
+  textarea { min-height: 100px; }
+
+  select option { background: var(--card); }
+
+  /* Rating scale */
+  .scale-wrap {
+    margin-bottom: 32px;
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .scale-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .scale-btn {
+    flex: 1;
+    padding: 12px 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .scale-btn:hover { border-color: var(--rose); color: var(--text); }
+  .scale-btn.selected { border-color: var(--rose); background: var(--rose-glow); color: var(--light); }
+
+  /* ── Button ── */
+  .btn-next {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--rose), #8b2147);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .btn-next:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+
+  .btn-submit {
+    background: linear-gradient(135deg, var(--gold), #a07840);
+  }
+
+  /* ── Sending overlay ── */
+  #sending-screen {
+    display: none;
+    width: 100%;
+    max-width: 660px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 56px 40px;
+    text-align: center;
+  }
+
+  .spinner {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--border);
+    border-top-color: var(--rose);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 24px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #sending-screen h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--light);
+    margin-bottom: 10px;
+  }
+
+  #sending-screen p {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── Alerta não fechar ── */
+  .alert-donotclose {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding: 12px 20px;
+    background: rgba(184,67,106,0.12);
+    border: 1px solid rgba(184,67,106,0.35);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #e8a0b8;
+    letter-spacing: 0.02em;
+  }
+
+  .pulse-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--rose);
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .pulse-dot::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: var(--rose);
+    opacity: 0.35;
+    animation: pulse-ring 1.4s ease-out infinite;
+  }
+
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    background: var(--rose);
+    opacity: 0.15;
+    animation: pulse-ring 1.4s ease-out infinite 0.3s;
+  }
+
+  @keyframes pulse-ring {
+    0%   { transform: scale(0.6); opacity: 0.4; }
+    70%  { transform: scale(1.8); opacity: 0; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+
+  /* ── Thank you ── */
+  #thankyou-screen {
+    display: none;
+    width: 100%;
+    max-width: 660px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 56px 40px;
+    text-align: center;
+  }
+
+  .checkmark {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid var(--rose);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 22px;
+    color: var(--rose);
+  }
+
+  #thankyou-screen h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--light);
+    margin-bottom: 14px;
+  }
+
+  #thankyou-screen p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  /* ── Validation ── */
+  .error-msg {
+    font-size: 12px;
+    color: var(--rose);
+    margin-top: -24px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 520px) {
+    .card { padding: 28px 20px; }
+    .scale-buttons { gap: 5px; }
+    .scale-btn { font-size: 13px; padding: 10px 2px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Meu Dark Romance</div>
+  <h1>Pesquisa de Satisfação</h1>
+  <div class="divider"></div>
+  <p>Suas respostas nos ajudam a entender como melhorar cada história. Após concluir, processaremos o seu reembolso.</p>
+</header>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-info">
+    <span id="progress-label">Pergunta 1 de 37</span>
+    <span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+</div>
+
+<div class="card" id="quiz-card">
+  <!-- preenchido via JS -->
+</div>
+
+<div id="sending-screen">
+  <div class="spinner"></div>
+  <h2>Enviando sua resposta…</h2>
+  <p>Sua resposta está sendo registrada.</p>
+  <div class="alert-donotclose">
+    <span class="pulse-dot"></span>
+    Não feche nem recarregue esta página
+  </div>
+</div>
+
+<div id="thankyou-screen">
+  <div class="checkmark">✓</div>
+  <h2>Pesquisa concluída</h2>
+  <div class="divider"></div>
+  <p>Obrigada por dedicar seu tempo e compartilhar sua experiência. O reembolso será processado em até <strong style="color:var(--gold)">5 dias úteis</strong> no método de pagamento original.</p>
+</div>
+
+<script>
+// ─── PERGUNTAS ───────────────────────────────────────────────────────────────
+const questions = [
+
+  // BLOCO 1 — DADOS DA COMPRA
+  { section: "Dados da compra", q: "Qual é o e-mail que você usou na compra?", type: "email", placeholder: "seuemail@exemplo.com" },
+  { section: "Dados da compra", q: "Qual é o nome completo que constou no pedido?", type: "text", placeholder: "Seu nome completo" },
+  { section: "Dados da compra", q: "Há quantos dias você realizou a compra?", type: "radio", options: ["Hoje ou ontem", "2 a 5 dias atrás", "6 a 10 dias atrás", "Mais de 10 dias atrás"] },
+  { section: "Dados da compra", q: "Como você realizou o pagamento?", type: "radio", options: ["PIX", "Cartão de crédito", "Boleto bancário", "Outro"] },
+  { section: "Dados da compra", q: "Você recebeu o PDF da sua história no e-mail?", type: "radio", options: ["Sim, recebi normalmente", "Recebi com atraso", "Não recebi, procurei no spam", "Nunca recebi"] },
+
+  // BLOCO 2 — PERFIL DA COMPRADORA
+  { section: "Seu perfil", q: "Qual é a sua faixa etária?", type: "radio", options: ["Menos de 18 anos", "18 a 24 anos", "25 a 34 anos", "35 a 44 anos", "45 anos ou mais"] },
+  { section: "Seu perfil", q: "Com que frequência você lê livros ou histórias de romance?", type: "radio", options: ["Todo dia ou quase", "Algumas vezes por semana", "Uma vez por semana", "Raramente", "Era minha primeira vez"] },
+  { section: "Seu perfil", q: "Você já havia comprado algum livro digital (e-book) antes?", type: "radio", options: ["Sim, compro com frequência", "Sim, mas raramente", "Não, foi minha primeira vez"] },
+  { section: "Seu perfil", q: "Como você conheceu o Meu Dark Romance?", type: "radio", options: ["Instagram / Reels", "TikTok", "Indicação de amiga/familiar", "Google", "YouTube", "Outro"] },
+
+  // BLOCO 3 — EXPECTATIVAS
+  { section: "Expectativas", q: "O que mais te atraiu para comprar a história personalizada?", type: "radio", options: ["A ideia de ser protagonista", "O gênero Dark Romance", "O preço acessível", "Presença personalizada do parceiro/interesse", "Curiosidade / novidade"] },
+  { section: "Expectativas", q: "Antes de comprar, você entendeu bem o que receberia?", type: "radio", options: ["Sim, ficou bem claro", "Mais ou menos – faltou detalhe", "Não, fiquei confusa com o produto", "Esperava algo diferente do descrito"] },
+  { section: "Expectativas", q: "O que você esperava receber e não recebeu?", type: "textarea", placeholder: "Descreva suas expectativas antes da compra…" },
+
+  // BLOCO 4 — QUALIDADE DA HISTÓRIA
+  { section: "Qualidade da história", q: "De 1 a 5, como avalia a qualidade geral da história que recebeu?", type: "scale", min: "1 – Péssima", max: "5 – Excelente", values: [1,2,3,4,5] },
+  { section: "Qualidade da história", q: "A história soou personalizada para você ou pareceu genérica?", type: "radio", options: ["Muito personalizada, me senti protagonista", "Um pouco personalizada", "Pouco personalizada, poderia ser de qualquer um", "Parecia completamente genérica"] },
+  { section: "Qualidade da história", q: "O nome do personagem de interesse romântico foi incluído corretamente?", type: "radio", options: ["Sim, exatamente como pedi", "Sim, mas com algum erro", "Não foi incluído", "Não pedi nenhum nome específico"] },
+  { section: "Qualidade da história", q: "O estilo Dark Romance (tensão, intensidade, protagonista forte) foi percebido na história?", type: "radio", options: ["Sim, totalmente", "Parcialmente", "Quase nada", "Não, pareceu um romance comum"] },
+  { section: "Qualidade da história", q: "Como você avalia o tamanho / extensão da história?", type: "radio", options: ["Muito curta para o preço", "Um pouco curta", "No tamanho certo", "Achei até longa"] },
+  { section: "Qualidade da história", q: "A escrita estava clara e fácil de acompanhar?", type: "radio", options: ["Sim, muito fluida", "Na maior parte sim", "Tinha trechos confusos", "Não, difícil de ler"] },
+  { section: "Qualidade da história", q: "Você encontrou erros de português (ortografia, concordância, etc.)?", type: "radio", options: ["Nenhum erro", "Poucos e irrelevantes", "Alguns que atrapalharam", "Muitos erros, prejudicou a leitura"] },
+  { section: "Qualidade da história", q: "Você terminou de ler a história?", type: "radio", options: ["Sim, li tudo", "Li mais da metade", "Li menos da metade", "Quase não li"] },
+
+  // BLOCO 5 — PERSONALIZAÇÃO
+  { section: "Personalização", q: "Quais informações você forneceu no momento de personalizar a história?", type: "checkbox", options: ["Nome do interesse romântico", "Meu próprio nome", "Tipo físico / aparência", "Cenário / ambientação", "Estilo de personalidade do personagem", "Não preenchi nenhuma personalização"] },
+  { section: "Personalização", q: "As informações que você forneceu aparecerem de forma coerente na história?", type: "radio", options: ["Sim, muito bem integradas", "Apareceram, mas de forma estranha", "Algumas sim, outras não", "Quase nenhuma foi incluída"] },
+  { section: "Personalização", q: "O quanto a personalização influenciou na sua decisão de compra?", type: "scale", min: "Nada", max: "Muito", values: [1,2,3,4,5] },
+  { section: "Personalização", q: "Há algo na personalização que você sentiu falta e gostaria que fosse solicitado?", type: "textarea", placeholder: "Ex.: queria escolher o final, o tom da história, mais detalhes físicos…" },
+
+  // BLOCO 6 — ENTREGA E EXPERIÊNCIA
+  { section: "Entrega e experiência", q: "O PDF chegou formatado e legível?", type: "radio", options: ["Sim, perfeito", "Legível mas com formatação estranha", "Com dificuldade para abrir", "Não consegui abrir"] },
+  { section: "Entrega e experiência", q: "Quanto tempo levou para receber o PDF após a compra?", type: "radio", options: ["Imediatamente (minutos)", "Em até 1 hora", "Em até 24 horas", "Demorou mais de 24 horas", "Ainda não recebi"] },
+  { section: "Entrega e experiência", q: "Como foi a experiência de escolher as características da história (o quiz de personalização)?", type: "radio", options: ["Simples e rápido", "Ok, mas poderia ser mais intuitivo", "Confuso, não entendi bem as opções", "Muito longo / demorado"] },
+  { section: "Entrega e experiência", q: "Em algum momento você tentou contato com o suporte? Se sim, como foi?", type: "radio", options: ["Não precisei de suporte", "Sim, fui bem atendida", "Sim, demorou para responder", "Sim, mas não resolvi o problema", "Tentei e não consegui contato"] },
+
+  // BLOCO 7 — MOTIVO DO REEMBOLSO
+  { section: "Motivo do reembolso", q: "Qual é o principal motivo do pedido de reembolso?", type: "radio", options: ["A história não foi do meu agrado", "Não era o que eu esperava", "Qualidade abaixo do esperado", "Problemas técnicos na entrega", "Comprei por engano", "Encontrei um produto melhor", "Dificuldade financeira", "Outro"] },
+  { section: "Motivo do reembolso", q: "Se pudesse resumir em uma frase, o que faltou na sua história?", type: "textarea", placeholder: "Escreva aqui com suas próprias palavras…" },
+  { section: "Motivo do reembolso", q: "Há algo que, se fosse diferente, te faria ficar com o produto?", type: "radio", options: ["Sim, uma história reescrita", "Sim, mais personalização", "Sim, entrega mais rápida", "Não, prefiro o reembolso de qualquer forma"] },
+  { section: "Motivo do reembolso", q: "Você indicaria o produto para alguém mesmo após esta experiência?", type: "radio", options: ["Sim, com certeza", "Talvez, dependendo da pessoa", "Provavelmente não", "Não indicaria"] },
+
+  // BLOCO 8 — MELHORIAS
+  { section: "Sugestões de melhoria", q: "O que tornaria o Meu Dark Romance irresistível para você?", type: "checkbox", options: ["Histórias mais longas", "Mais opções de personalização", "Escolher o arco da trama", "Escolher o final (feliz, aberto, dramático)", "Ilustrações ou capas personalizadas", "Versão em áudio", "Capítulos extras / continuação"] },
+  { section: "Sugestões de melhoria", q: "Como você avalia o preço cobrado em relação ao que recebeu?", type: "radio", options: ["Muito caro para o que entreguei", "Um pouco caro", "Justo para o conteúdo", "Até barato considerando a personalização"] },
+  { section: "Sugestões de melhoria", q: "Qual dessas melhorias você priorizaria primeiro?", type: "radio", options: ["Mais profundidade na personalização", "Melhor qualidade de escrita", "Entrega mais rápida", "Suporte mais ágil", "PDF com design mais bonito"] },
+  { section: "Sugestões de melhoria", q: "Deixe aqui qualquer comentário, crítica ou sugestão que quiser compartilhar.", type: "textarea", placeholder: "Seu feedback é muito valioso para nós…" },
+
+  // PERGUNTA FINAL
+  { section: "Finalização", q: "Confirma que deseja prosseguir com o reembolso após concluir esta pesquisa?", type: "radio", options: ["Sim, confirmo o pedido de reembolso", "Na verdade, quero tentar uma nova história primeiro"] },
+];
+
+// ─── ESTADO ──────────────────────────────────────────────────────────────────
+let current = 0;
+const answers = {};
+const DELAY_MS = 20000; // 20 segundos
+
+// ─── ELEMENTOS ───────────────────────────────────────────────────────────────
+const card        = document.getElementById('quiz-card');
+const sendScreen  = document.getElementById('sending-screen');
+const thankScreen = document.getElementById('thankyou-screen');
+const progressWrap= document.getElementById('progress-wrap');
+const progressFill= document.getElementById('progress-fill');
+const progressLbl = document.getElementById('progress-label');
+const progressPct = document.getElementById('progress-pct');
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render(idx) {
+  const q = questions[idx];
+  const isLast = idx === questions.length - 1;
+  const total = questions.length;
+
+  // progress
+  const pct = Math.round((idx / total) * 100);
+  progressFill.style.width = pct + '%';
+  progressLbl.textContent = `Pergunta ${idx+1} de ${total}`;
+  progressPct.textContent = pct + '%';
+
+  let inputHTML = '';
+
+  if (q.type === 'radio') {
+    inputHTML = `<div class="options-list" id="input-area">` +
+      q.options.map((o, i) => `
+        <label class="option-label">
+          <input type="radio" name="q${idx}" value="${escHtml(o)}">
+          ${escHtml(o)}
+        </label>`).join('') +
+    `</div>`;
+  } else if (q.type === 'checkbox') {
+    inputHTML = `<div class="options-list" id="input-area">` +
+      q.options.map((o, i) => `
+        <label class="option-label">
+          <input type="checkbox" name="q${idx}" value="${escHtml(o)}">
+          ${escHtml(o)}
+        </label>`).join('') +
+    `</div>`;
+  } else if (q.type === 'textarea') {
+    inputHTML = `<textarea id="input-area" placeholder="${escHtml(q.placeholder || '')}"></textarea>`;
+  } else if (q.type === 'text' || q.type === 'email') {
+    inputHTML = `<input type="${q.type}" id="input-area" placeholder="${escHtml(q.placeholder || '')}">`;
+  } else if (q.type === 'scale') {
+    inputHTML = `
+      <div class="scale-wrap" id="input-area">
+        <div class="scale-labels"><span>${escHtml(q.min)}</span><span>${escHtml(q.max)}</span></div>
+        <div class="scale-buttons">
+          ${q.values.map(v => `<button class="scale-btn" data-val="${v}" type="button">${v}</button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  card.innerHTML = `
+    <div class="section-tag">${escHtml(q.section)}</div>
+    <div class="question-number">Pergunta ${idx+1} de ${total}</div>
+    <div class="question-text">${escHtml(q.q)}</div>
+    ${inputHTML}
+    <p class="error-msg" id="error-msg">Por favor, responda antes de continuar.</p>
+    <button class="btn-next ${isLast ? 'btn-submit' : ''}" id="btn-next" onclick="handleNext()">
+      ${isLast ? 'Enviar pesquisa' : 'Próxima →'}
+    </button>`;
+
+  // scale btn events
+  if (q.type === 'scale') {
+    card.querySelectorAll('.scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        card.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+  }
+
+  // restore previous answer
+  const prev = answers[idx];
+  if (prev !== undefined) {
+    if (q.type === 'radio') {
+      const opt = card.querySelector(`input[value="${escHtml(String(prev))}"]`);
+      if (opt) opt.checked = true;
+    } else if (q.type === 'checkbox' && Array.isArray(prev)) {
+      prev.forEach(v => {
+        const opt = card.querySelector(`input[value="${escHtml(v)}"]`);
+        if (opt) opt.checked = true;
+      });
+    } else if (q.type === 'scale') {
+      const btn = card.querySelector(`.scale-btn[data-val="${prev}"]`);
+      if (btn) btn.classList.add('selected');
+    } else {
+      const inp = card.querySelector('#input-area');
+      if (inp) inp.value = prev;
+    }
+  }
+}
+
+// ─── COLETA RESPOSTA ─────────────────────────────────────────────────────────
+function collectAnswer(idx) {
+  const q = questions[idx];
+  if (q.type === 'radio') {
+    const sel = card.querySelector(`input[name="q${idx}"]:checked`);
+    return sel ? sel.value : null;
+  } else if (q.type === 'checkbox') {
+    const sel = [...card.querySelectorAll(`input[name="q${idx}"]:checked`)].map(i => i.value);
+    return sel.length ? sel : null;
+  } else if (q.type === 'scale') {
+    const sel = card.querySelector('.scale-btn.selected');
+    return sel ? Number(sel.dataset.val) : null;
+  } else {
+    const inp = card.querySelector('#input-area');
+    const val = inp ? inp.value.trim() : '';
+    // text/textarea: optional if textarea, required if email/text with placeholder
+    return val || null;
+  }
+}
+
+// ─── HANDLE NEXT ─────────────────────────────────────────────────────────────
+function handleNext() {
+  const q = questions[current];
+  const ans = collectAnswer(current);
+
+  // validação (textarea é opcional)
+  if (ans === null && q.type !== 'textarea') {
+    const err = document.getElementById('error-msg');
+    err.style.display = 'block';
+    return;
+  }
+
+  answers[current] = ans;
+
+  const isLast = current === questions.length - 1;
+
+  // mostrar tela de envio
+  card.style.display = 'none';
+  progressWrap.style.display = 'none';
+  sendScreen.style.display = 'block';
+
+  if (isLast) {
+    // dispara evento final
+    window.dispatchEvent(new CustomEvent('quizComplete', { detail: answers }));
+    console.log('QUIZ COMPLETO:', JSON.stringify(answers, null, 2));
+
+    setTimeout(() => {
+      sendScreen.style.display = 'none';
+      thankScreen.style.display = 'block';
+    }, DELAY_MS);
+
+  } else {
+    // dispara evento de resposta individual
+    window.dispatchEvent(new CustomEvent('quizAnswer', {
+      detail: { questionIndex: current, question: q.q, answer: ans }
+    }));
+    console.log(`RESPOSTA ${current+1}:`, JSON.stringify({ question: q.q, answer: ans }));
+
+    setTimeout(() => {
+      sendScreen.style.display = 'none';
+      card.style.display = 'block';
+      progressWrap.style.display = 'block';
+      current++;
+      render(current);
+    }, DELAY_MS);
+  }
+}
+
+// ─── UTIL ────────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+render(0);
+</script>
+</body>
+</html>
